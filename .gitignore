@@ -1,0 +1,19 @@
+# dependencies and builds
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets: never commit real keys (the example file is safe to share)
+.env
+.env*
+!.env.example
+
+# tooling and OS
+.vercel
+*.log
+.DS_Store
+Thumbs.db
+
+AGENTS.md

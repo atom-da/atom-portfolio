@@ -1,0 +1,442 @@
+@import "tailwindcss";
+
+@theme {
+  /* Two themes, chosen by the visitor's device: "Sunrise" (white and orange, the default here) and
+     "Ember" (warm black and orange) for dark-mode devices. One brand orange in both: #FF5A1F, the
+     colour of the scroll progress bar. Every text pair passes AA; the live contrast check on the page
+     measures the active theme in the visitor's browser.
+       pop     = the brand orange: buttons, badges, dots, charts, large type
+       accent  = orange that is safe as small text (on white, a deeper shade of the same hue)
+       sage    = the one quiet green: status (available, pass) and calm secondary marks
+       stone   = a warm grey for neutral series in charts and chips
+       hl      = the highlighter under the hero word
+       pattern = the colour of the dot, grid and stripe textures */
+  --color-night: #FFFFFF;       /* page ground */
+  --color-deep: #FFF3EA;        /* quiet sections: a peach tint */
+  --color-panel: #FFFFFF;       /* cards */
+  --color-ink: #1C130D;         /* warm black text */
+  --color-dim: #5F5249;
+  --color-rule: #F1E1D4;
+  --color-accent: #CC3600;      /* #FF5A1F's hue, deep enough for small text on white (5.1:1) */
+  --color-accent-soft: #CC3600;
+  --color-pop: #FF5A1F;         /* the brand orange */
+  --color-pop-soft: #FF7A45;
+  --color-on-pop: #1C130D;
+  --color-hl: #FFC6A3;
+  --color-pattern: rgba(255,90,31,.13);
+  --color-desk: #E6C9AE; --color-device: #241A14;
+  --color-stroke: #EAD3C2;
+  --color-sun: #FF5A1F;
+  --color-mark: #1C130D;        /* small dots and marks: ink, so orange is kept for what matters */
+  --color-focus: #CC3600;       /* keyboard focus ring */
+  --color-sage: #4A6B5A;
+  --color-stone: #75685E;
+  --color-danger: #B42318;      /* form errors only */
+  --font-heading: var(--font-body-face), "Onest", system-ui, sans-serif;
+  --font-sans: var(--font-body-face), "Onest", system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), "DM Mono", ui-monospace, monospace;
+  --font-display: var(--font-display-face), var(--font-body-face), system-ui, sans-serif;
+  --leading-relaxed: 1.6;   /* body copy stays within 1.5 to 1.6 */
+}
+
+/* "Ember", for dark-mode devices: the same orange on warm black. */
+[data-theme="ember"], [data-band] {
+  --color-night: #0E0B09;
+  --color-deep: #16110E;
+  --color-panel: #1D1713;
+  --color-ink: #F8F1EA;
+  --color-dim: #B9AA9D;
+  --color-rule: #2F2620;
+  --color-accent: #FF5A1F;      /* 6.3:1 on the ground, so the brand orange works as text here */
+  --color-accent-soft: #FF5A1F;
+  --color-pop: #FF5A1F;
+  --color-pop-soft: #FF7A45;
+  --color-on-pop: #0E0B09;
+  --color-hl: rgba(255,90,31,.5);
+  --color-pattern: rgba(255,90,31,.16);
+  --color-desk: #3B2A1F; --color-device: #17110D;
+  --color-stroke: #3D3129;
+  --color-sun: #FF5A1F;
+  --color-mark: #F8F1EA;
+  --color-focus: #FFB088;
+  --color-sage: #9DBFAA;
+  --color-stone: #B3A79D;
+  --color-danger: #FF8A80;
+  color-scheme: dark;
+}
+/* The dark band (the Proof section) sits a shade deeper than the page in either theme. */
+[data-band] { --color-night: #0A0807; --color-deep: #120E0B; --color-panel: #1A1410; --color-rule: #2C231D; --color-on-pop: #0A0807; --color-pattern: rgba(255,90,31,.18); }
+:root { color-scheme: light; }
+:root[data-theme="ember"] { color-scheme: dark; }
+
+/* Patterns: quiet textures in the theme's pattern colour. Decorative only. */
+/* The dot texture was dropped in the redesign: plain ground reads calmer. The class stays so markup needn't change. */
+.pattern-dots { background-image: none; }
+.pattern-grid { background-image: linear-gradient(var(--color-pattern) 1px, transparent 1px), linear-gradient(90deg, var(--color-pattern) 1px, transparent 1px); background-size: 44px 44px; }
+.pattern-stripes { background-image: repeating-linear-gradient(135deg, var(--color-pattern) 0 2px, transparent 2px 12px); }
+.pattern-fade { -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 72%); mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 72%); }
+html { transition: background-color 150ms ease; scroll-behavior: smooth; }
+
+@layer base {
+  html { background: var(--color-night); color: var(--color-ink); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { font-family: var(--font-sans); overflow-x: clip; }
+  ::selection { background: var(--color-pop); color: var(--color-on-pop); }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; border-radius: 6px; }
+  /* One family, Onest, for everything: headings set firm and a little tight; the second clause steps back in tone. */
+  h1, h2 { font-family: var(--font-heading); font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
+  h1 em, h2 em { font-style: normal; color: var(--color-dim); }
+  h3 { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.01em; }
+  p { text-wrap: pretty; }
+  [id] { scroll-margin-top: 5rem; }
+}
+
+.wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 1.25rem; }
+@media (min-width: 48rem) { .wrap { padding-inline: 2.5rem; } }
+
+@layer components {
+/* Section name above each heading: plain sentence case, in the accent orange. */
+.eyebrow { display: inline-flex; align-items: center; gap: .6rem; font: 600 14px/1.2 var(--font-sans); color: var(--color-accent-soft); }
+/* Small field labels: sentence case, quiet, readable. */
+.label { font-size: 13px; line-height: 1.3; font-weight: 500; color: var(--color-dim); }
+}
+.section { padding-block: 6rem; }
+@media (min-width: 48rem) { .section { padding-block: 8.5rem; } }
+.h-section { font-size: clamp(2.25rem, 4.2vw, 3.5rem); line-height: 1.1; }
+.lede { font-size: 1.125rem; line-height: 1.6; color: var(--color-dim); max-width: 46ch; }
+
+.hero-fade { background: linear-gradient(to bottom, transparent 60%, var(--color-night)); }
+
+/* Blueprint view: the "how it's built" switch outlines every section and labels it with its component. */
+:root[data-blueprint] [data-bp] { outline: 1px dashed color-mix(in srgb, var(--color-pop) 70%, transparent); outline-offset: -1px; position: relative; }
+:root[data-blueprint] [data-bp]::before {
+  content: attr(data-bp); position: absolute; left: .5rem; top: .5rem; z-index: 5; pointer-events: none;
+  font: 500 11px/1 var(--font-mono); padding: .3rem .45rem; border-radius: 4px;
+  background: var(--color-pop); color: var(--color-night);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
+
+/* Motion tokens (100 / 150 / 200 / 300ms). Enter eases out; nothing overshoots; only transform and opacity move. */
+:root { --ease-out: cubic-bezier(.16,1,.3,1); --ease-in: cubic-bezier(.7,0,.84,0); }
+
+/* Hero entrance: CSS only, runs once on load, so the headline paints before any JavaScript. */
+.enter { animation: enter 300ms var(--ease-out) both; }
+.reveal { animation: enter 300ms var(--ease-out) 40ms both; }
+.pop { animation: pop 200ms var(--ease-out) both; }
+/* .01, not 0: looks the same, but Chrome skips opacity-0 text for LCP, so the headline would never count. */
+@keyframes enter { from { opacity: .01; transform: translateY(12px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } }
+
+/* The one bold moment: a highlighter stroke drawn under "story" (a transform, so it stays cheap). */
+.underline-draw { position: relative; isolation: isolate; padding-inline: .06em; }
+.underline-draw::after {
+  content: ""; position: absolute; z-index: -1; inset: auto 0 .12em 0; height: .26em; pointer-events: none;
+  background: var(--color-hl);
+  transform-origin: left; animation: draw 300ms var(--ease-out) 360ms both;
+}
+@keyframes draw { from { transform: scaleX(0); } }
+
+/* The project marks turn slowly. They are illustrations, not controls, and stop under reduced motion. */
+.orbit-spin { animation: spin 18s linear infinite; }
+.orbit-spin-rev { animation: spin 12s linear infinite reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Plain-CSS tooltip for icon-only buttons: on hover (pointer devices only) and on keyboard focus.
+   In the components layer, so utilities such as md:hidden or absolute still win. */
+@layer components {
+  .tip { position: relative; display: inline-flex; }
+  .tip > [role="tooltip"] {
+    position: absolute; top: calc(100% + 8px); left: 50%; z-index: 70; white-space: nowrap; pointer-events: none;
+    padding: .35rem .6rem; border-radius: 8px; font: 500 13px/1.4 var(--font-sans);
+    background: var(--color-ink); color: var(--color-night);
+    opacity: 0; transform: translate(-50%, -4px); transition: opacity 150ms var(--ease-in), transform 150ms var(--ease-in);
+  }
+  .tip:has(:focus-visible) > [role="tooltip"] { opacity: 1; transform: translate(-50%, 0); transition-timing-function: var(--ease-out); }
+  @media (hover: hover) {
+    .tip:hover > [role="tooltip"] { opacity: 1; transform: translate(-50%, 0); transition-timing-function: var(--ease-out); transition-delay: 300ms; }
+  }
+  .tip-end > [role="tooltip"], .tip-end:has(:focus-visible) > [role="tooltip"] { left: auto; right: 0; }
+  .tip-end > [role="tooltip"] { transform: translateY(-4px); }
+  .tip-end:has(:focus-visible) > [role="tooltip"] { transform: none; }
+  @media (hover: hover) { .tip-end:hover > [role="tooltip"] { transform: none; } }
+}
+
+/* Dark mode raises surfaces with a faint top-edge light, not glow. */
+[data-theme="ember"] .bg-panel, [data-band] .bg-panel { box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+
+/* Text that rises in as it scrolls into view. Browsers without scroll timelines simply show it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+    @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+    /* Section headings wipe up into place as they enter, and the line under them follows. */
+    .h-section { animation: head-in linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+    @keyframes head-in { from { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(.45em); } to { opacity: 1; clip-path: inset(-10% 0 -10% 0); transform: none; } }
+    .lede { animation: rise linear both; animation-timeline: view(); animation-range: entry 20% cover 30%; }
+    /* The sign-off: the big name climbs into the footer with the last of the scroll. */
+    .footer-mark { animation: mark-in linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    @keyframes mark-in { from { opacity: .25; transform: translateY(32%); } }
+    /* "2018" in the Experience section climbs out from behind its own baseline. */
+    .since-year { animation: since-in linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    .since-rule { transform-origin: bottom; animation: rule-up linear both; animation-timeline: view(); animation-range: entry 10% cover 45%; }
+    @keyframes rule-up { from { transform: scaleY(0); } }
+    @keyframes since-in { from { clip-path: inset(100% 0 -5% 0); transform: translateY(35%); } to { clip-path: inset(-5% 0 -5% 0); transform: none; } }
+  }
+}
+
+
+/* The hero desk as a still (Opening.tsx). The desk sits at 77% of the window's width in the live scene too,
+   so cover + 77% lines the two up on any desktop window. Hidden below md, so phones never download it. */
+.hero-poster { background: url(/hero/desk-light.avif) 77% 50% / cover no-repeat; }
+[data-theme="ember"] .hero-poster { background-image: url(/hero/desk-dark.avif); }
+
+/* Intro (Intro.tsx): a WebGL canvas on a full-width dark ground. Points of light gather into a turning
+   atom, then reshape into the atom.ark wordmark; the curtain lifts at 4.9 s. This file only holds the
+   curtain, the ground and the small caption row; the picture is drawn by the script. States on
+   <html data-intro>: wait = covered (a frame at most); play; skip = lift now. .no-gl = no WebGL, so
+   the wordmark fades in as plain text instead. Without the attribute none of this exists. */
+.intro { display: none; }
+:root[data-intro] .intro {
+  position: fixed; inset: 0; z-index: 200; display: block; overflow: hidden; cursor: pointer;
+  background: #0b0908; color: #fff;
+}
+:root[data-intro="play"] .intro { animation: intro-lift 700ms cubic-bezier(.76,0,.24,1) 4900ms forwards; }
+:root[data-intro="skip"] .intro { animation: intro-lift 500ms cubic-bezier(.76,0,.24,1) forwards; }
+.in-grid { position: absolute; inset: 0; opacity: 0;
+  background-image: linear-gradient(rgb(255 255 255 / .045) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .045) 1px, transparent 1px);
+  background-size: 72px 72px; background-position: center;
+  -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, #000 20%, transparent 85%); mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, #000 20%, transparent 85%); }
+:root[data-intro="play"] .in-grid { animation: in-fade 1400ms var(--ease-out) forwards; }
+.in-glow { position: absolute; left: 50%; top: 50%; width: 95vmin; height: 95vmin; translate: -50% -50%; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgb(255 90 31 / .17), transparent 62%); }
+:root[data-intro="play"] .in-glow { animation: in-fade 1400ms var(--ease-out) 300ms forwards, in-breathe 3.2s ease-in-out 1700ms infinite alternate; }
+.in-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* The plain-text wordmark: only shown when WebGL is missing. It is also what the script measures the
+   font from, so it stays in the page (invisible) either way. */
+.in-mark { position: absolute; left: 50%; top: 50%; translate: -50% -50%; opacity: 0; font: 600 clamp(52px, 11vw, 140px)/1 var(--font-heading); letter-spacing: -0.06em; white-space: nowrap; }
+:root[data-intro="play"] .no-gl .in-mark { animation: in-mark 900ms cubic-bezier(.22,1,.36,1) 900ms forwards; }
+/* One line under the atom. Its four facts sit on top of each other and take turns: each rises in,
+   holds, and fades up and out as the next arrives. The offset matches the atom's radius in the script. */
+.in-say { position: absolute; left: 0; right: 0; top: calc(50% + min(26.4vh, 39vw) + clamp(1.25rem, 4.5vh, 2.75rem)); height: 1.3em;
+  font: 500 clamp(17px, 1.9vw, 26px)/1.3 var(--font-heading); letter-spacing: -.01em; text-align: center; }
+.in-say span { position: absolute; left: 1.25rem; right: 1.25rem; top: 0; opacity: 0; }
+:root[data-intro="play"] .in-say span { animation: in-say 780ms cubic-bezier(.4,0,.2,1) var(--d) both; }
+:root[data-intro="play"] .no-gl .in-say span { animation: none; }
+@keyframes in-say { 0% { opacity: 0; transform: translateY(12px); filter: blur(6px); } 24%, 76% { opacity: 1; transform: none; filter: blur(0); } 100% { opacity: 0; transform: translateY(-10px); filter: blur(6px); } }
+.in-foot { position: absolute; left: 0; right: 0; bottom: clamp(1.5rem, 5vh, 2.5rem); display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-right: 9.5rem; opacity: 0; }
+:root[data-intro="play"] .in-foot { animation: in-fade 600ms 400ms forwards; }
+.in-role { font: 500 12px/1.4 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: rgb(255 255 255 / .55); }
+.in-count { font: 500 13px/1 var(--font-mono); letter-spacing: .06em; color: rgb(255 255 255 / .7); counter-reset: n var(--n); }
+.in-count::after { content: counter(n) "%"; }
+:root[data-intro="play"] .in-count { animation: in-count 4300ms cubic-bezier(.4,0,.2,1) 200ms both; }
+@property --n { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@keyframes in-fade { to { opacity: 1; } }
+@keyframes in-breathe { to { scale: 1.12; } }
+@keyframes in-count { from { --n: 0; } to { --n: 100; } }
+@keyframes in-mark { from { opacity: 0; filter: blur(10px); scale: .92; } to { opacity: 1; filter: blur(0); scale: 1; } }
+@media (max-width: 47.99rem) {
+  .in-foot { bottom: 5.5rem; padding-right: 1.25rem; }
+}
+.intro-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 3px; background: var(--color-pop); transform: scaleX(0); transform-origin: left; }
+:root[data-intro="play"] .intro-bar { animation: intro-fill 4900ms linear forwards; }
+.intro-skip {
+  position: absolute; z-index: 3; right: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vh, 2rem); min-height: 44px; padding: 0 1.1rem;
+  border-radius: 999px; border: 1px solid rgb(255 255 255 / .3); background: rgb(11 9 8 / .55); color: #fff; font: 600 13px/1 var(--font-sans);
+  backdrop-filter: blur(8px); cursor: pointer;
+}
+.intro-skip:hover { border-color: #fff; }
+@keyframes intro-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes intro-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes intro-lift { to { transform: translateY(-100%); visibility: hidden; } }
+:root[data-intro="wait"] #top > .wrap { opacity: .01; }
+:root[data-intro="play"] #top > .wrap { animation: intro-hero 800ms var(--ease-out) 5050ms both; }
+:root[data-intro="skip"] #top > .wrap { animation: intro-hero 700ms var(--ease-out) 200ms both; }
+@keyframes intro-hero { from { opacity: .01; transform: translateY(48px); } }
+
+/* The sheet (page.tsx): the work section's top edge, rounded, sliding up over the end of the pinned
+   desk scene. Only with motion on: with reduced motion the scene isn't pinned, so nothing overlaps. */
+.sheet { position: relative; z-index: 30; background: var(--color-deep); border-radius: 20px 20px 0 0; box-shadow: 0 -1px 0 var(--color-rule), 0 -30px 60px -30px rgb(0 0 0 / .45); }
+@media (min-width: 768px) { .sheet { border-radius: 36px 36px 0 0; } }
+@media (prefers-reduced-motion: no-preference) { .sheet { margin-top: -45svh; } }
+
+/* The "available" tag on the sheet: four copies of the line, moving left by two copies, so it loops seamlessly. */
+.ticker-track { animation: ticker 16s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+.marquee-track { animation: ticker 38s linear infinite; }
+.marquee-slow { animation-duration: 30s; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .ticker-track, .marquee-track { animation: none; } }
+
+/* Sticky-note hints (Sticker.tsx): orange paper, a glue strip, a slight tilt and a soft lift. */
+.sticker {
+  position: relative; display: inline-block; max-width: 17rem; padding: 1.05rem 1.15rem 0.95rem;
+  background: var(--color-pop); color: var(--color-on-pop); font: 600 15px/1.3 var(--font-display); letter-spacing: -0.01em;
+  transform: rotate(var(--tilt, -3deg)); box-shadow: 0 14px 22px -14px rgb(0 0 0 / .55), 0 2px 0 rgb(0 0 0 / .08);
+  transition: transform 250ms var(--ease-out);
+}
+.sticker-glue { position: absolute; inset: 0 0 auto; height: 10px; background: rgb(0 0 0 / .08); }
+.sticker-link:hover { transform: rotate(0deg) translateY(-2px); }
+
+/* Letter-by-letter headings (SplitText.tsx). The letters are only hidden once the script has marked
+   the heading "wait", so without JavaScript the text simply shows. */
+.split.h-section { animation: none; }
+.split-word { display: inline-block; white-space: nowrap; }
+.split-char::before, .roll-c::before { content: attr(data-c); }
+.split-char { display: inline-block; transition: opacity 600ms var(--ease-out), transform 700ms var(--ease-out), filter 600ms var(--ease-out); }
+[data-split="wait"] .split-char { opacity: 0; transform: translateY(.42em) rotate(4deg); filter: blur(8px); transition: none; }
+
+/* Work cards (Work.tsx): colour fields in theme tokens, and the stack. Each card sticks a little lower
+   than the one before, so the edges of the pile show. */
+.field { --f-bg: var(--color-deep); --f-fg: var(--color-ink); background: var(--f-bg); color: var(--f-fg); }
+.field-pop { --f-bg: var(--color-pop); --f-fg: var(--color-on-pop); }
+.field-ink { --f-bg: var(--color-ink); --f-fg: var(--color-night); }
+.field-sage { --f-bg: var(--color-sage); --f-fg: var(--color-night); }
+.field-stone { --f-bg: var(--color-stone); --f-fg: var(--color-night); }
+.field-deep { --f-bg: var(--color-deep); --f-fg: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-rule); }
+.field-gold { --f-bg: #0B0908; --f-fg: #FFC83D; box-shadow: inset 0 0 0 1px rgb(255 200 61 / .25); }
+.field-btn { background: var(--f-fg); color: var(--f-bg); }
+.stack-item { position: sticky; top: calc(4.75rem + var(--i) * 10px); margin-bottom: 7vh; }
+.stack-item:last-child { margin-bottom: 0; }
+/* Experience rows (Journey.tsx): each sticks a title's height below the one before, so the titles stack. */
+.exp-row { position: sticky; top: calc(4.5rem + var(--i) * 3.3rem); }
+@media (min-width: 768px) { .exp-row { top: calc(5rem + var(--i) * 5.4rem); } }
+@media (min-width: 768px) { .stack-item { top: calc(5.5rem + var(--i) * 16px); margin-bottom: 10vh; } }
+/* On wider screens the card is sized from the window's height, so poster and bar always fit. */
+@media (min-width: 768px) { .stack-card { width: min(100%, calc((100svh - 16rem) * 1.6)); } }
+/* The "Visit the live site" seal: its rim of words turns slowly. */
+.seal-ring { animation: spin 16s linear infinite; }
+/* On hover a second, faster turn joins in (paused otherwise, so nothing jumps). */
+.seal-fast { animation: spin 3s linear infinite paused; }
+.seal:hover .seal-fast { animation-play-state: running; }
+
+/* The bottom dock (SectionPill.tsx): dark glass in both themes. */
+.dock { background: rgb(14 11 9 / .82); color: #fff; backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 16px 40px -14px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .08); }
+.dock-top { color: #fff; }
+.dock-top:hover { background: var(--color-pop); color: #0b0908; }
+.dock-ping { animation: ping 1.8s var(--ease-out) infinite; }
+@keyframes ping { 75%, 100% { transform: scale(2.6); opacity: 0; } }
+
+/* Labels and tags (skills, services, experience): on hover they lift, take an orange edge and a warm
+   tint. Skill buttons also grow a coloured dot for their group. */
+.chip { transition: transform 250ms var(--ease-out), border-color 200ms, background-color 200ms, color 200ms, box-shadow 250ms; }
+@media (hover: hover) {
+  .chip:not(.is-on):hover { transform: translateY(-2px); border-color: var(--color-pop); background-color: color-mix(in srgb, var(--color-pop) 10%, var(--color-panel)); color: var(--color-ink); box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--color-pop) 70%, transparent); }
+}
+.chip-dot { width: 0; height: 8px; border-radius: 99px; transition: width 250ms var(--ease-out); }
+.skill-chip:hover .chip-dot, .skill-chip.is-on .chip-dot, .skill-chip:focus-visible .chip-dot { width: 8px; }
+
+/* The floating "Let's talk" button (FloatingContact.tsx): a round button above the dock on phones,
+   a vertical tab on the right edge on wider screens. */
+.float-contact-pos { right: 1rem; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.25rem); }
+.float-contact { width: 52px; height: 52px; border-radius: 50%; background: var(--color-pop); color: var(--color-on-pop); box-shadow: 0 14px 30px -12px rgb(0 0 0 / .55); }
+.float-contact-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* The edge tab only where the page has a margin beside the content, so it never covers anything. */
+@media (min-width: 1320px) {
+  .float-contact-pos { right: 0; top: 50%; bottom: auto; }
+  .float-contact { width: auto; height: auto; padding: 1.1rem .7rem; border-radius: 14px 0 0 14px; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); font-size: 14px; letter-spacing: .02em; transition: padding 250ms var(--ease-out), background-color 200ms, color 200ms; }
+  .float-contact svg { transform: rotate(90deg); }
+  .float-contact:hover { padding-right: 1.1rem; background: var(--color-ink); color: var(--color-night); }
+  .float-contact-label { position: static; width: auto; height: auto; clip: auto; }
+}
+
+/* FAQ (Notes.tsx): the plus turns into a minus when a question opens; the answer slides in. */
+.faq summary::-webkit-details-marker { display: none; }
+.faq[open] .faq-v { transform: rotate(90deg); }
+.faq[open] > p { animation: rise-in 350ms var(--ease-out); }
+@keyframes rise-in { from { opacity: 0; transform: translateY(-6px); } }
+.faq summary:hover { color: var(--color-accent); }
+
+/* Wave labels (Roll.tsx): on hover the letters lift and tip one after another, then settle. */
+.roll { display: inline-block; vertical-align: top; }
+.roll-line { display: inline-flex; line-height: 1.3em; height: 1.3em; }
+.roll-c { display: inline-block; transform-origin: 50% 80%; }
+:is(a, button):is(:hover, :focus-visible) .roll-c { animation: roll-wave 560ms cubic-bezier(.3,.7,.3,1) calc(var(--i) * 24ms) both; }
+@keyframes roll-wave { 35% { transform: translateY(-0.24em) rotate(-6deg); } 70% { transform: translateY(0.04em) rotate(1deg); } }
+@media (prefers-reduced-motion: reduce) { :is(a, button):is(:hover, :focus-visible) .roll-c { animation: none; } }
+/* The giant words' outline (BigWords.tsx): drawn, not filled, until the scroll fills it in. */
+.big-outline { color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--color-dim) 55%, transparent); }
+
+/* The section pill (SectionPill.tsx): each new name slides up into it. */
+.pill-name { animation: pill-in 320ms var(--ease-out) both; }
+@keyframes pill-in { from { opacity: 0; transform: translateY(70%); } }
+@media (prefers-reduced-motion: reduce) { .pill-name { animation: none; } }
+
+/* The hello: the avatar waves twice as the page opens. */
+@keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(14deg); } 20%, 40% { transform: rotate(-8deg); } }
+.wave { animation: wave 1.6s var(--ease-out) 400ms both; transform-origin: 70% 80%; }
+@media (prefers-reduced-motion: reduce) { .wave { animation: none; } }
+
+/* Work cards: the picture leans toward the pointer. The angles are set from Work.tsx. */
+
+/* Project pictures: the hub of the region network breathes. */
+@keyframes art-pulse { 0%, 100% { transform: scale(1); opacity: .18; } 50% { transform: scale(1.5); opacity: .05; } }
+.art-pulse { transform-box: fill-box; transform-origin: center; animation: art-pulse 2.8s var(--ease-out) infinite; }
+@media (prefers-reduced-motion: reduce) { .art-pulse { animation: none; } }
+@keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+.scroll-nudge { animation: nudge 1.4s var(--ease-out) infinite; }
+@media (prefers-reduced-motion: reduce) { .scroll-nudge { animation: none; } }
+
+/* Contact rows (Contact.tsx): a panel rises in behind the row and the words wave; the round arrow
+   (ArrowMark) fills orange and redraws itself, up-right for links that leave the page, down for the PDF. */
+.contact-row::before {
+  content: ""; position: absolute; inset: 0; border-radius: 10px; background: var(--color-panel);
+  clip-path: inset(100% 0 0 0 round 10px); transition: clip-path 550ms cubic-bezier(.76,0,.24,1);
+}
+.contact-row:is(:hover, :focus-visible)::before { clip-path: inset(0 0 0 0 round 10px); }
+@media (prefers-reduced-motion: reduce) { .contact-row::before { transition: none; } }
+
+/* Footer name (FooterMark.tsx): the glow copy shows only inside the letters, centred on the mouse. */
+.mark-base { color: var(--color-ink); transition: color 500ms; }
+.mark-glow .text-mark { color: transparent; }
+.mark-glow {
+  color: transparent; -webkit-background-clip: text; background-clip: text; opacity: 0;
+  background-image: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), #FFD9C2 0%, var(--color-pop) 32%, transparent 72%);
+  transition: opacity 400ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mark-box:hover .mark-glow { opacity: 1; }
+  .mark-box:hover .mark-base { color: color-mix(in srgb, var(--color-ink) 82%, transparent); }
+}
+
+/* Note cards (NoteCards.tsx): the picture zooms gently (.zoom-pic), the title gets a line drawn under it, and
+   the round arrow (ArrowMark) fills orange and redraws itself. */
+.note-card { transition: border-color 300ms, transform 400ms var(--ease-out); }
+.note-title { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size 600ms cubic-bezier(.76,0,.24,1); }
+.note-card:is(:hover, :focus-visible) { border-color: color-mix(in srgb, var(--color-pop) 45%, var(--color-rule)); }
+.note-card:is(:hover, :focus-visible) .note-title { background-size: 100% 2px; }
+@media (prefers-reduced-motion: reduce) { .note-title { transition: none; } }
+
+
+/* The hero email chip reacts as one piece: the edge warms, the address takes the accent. */
+.email-chip { transition: border-color 250ms, background-color 250ms, box-shadow 300ms; }
+.email-chip:is(:hover, :focus-within) { border-color: color-mix(in srgb, var(--color-pop) 60%, var(--color-rule)); background: color-mix(in srgb, var(--color-pop) 6%, var(--color-panel)); box-shadow: 0 10px 30px -14px color-mix(in srgb, var(--color-pop) 60%, transparent); }
+.email-chip:hover a { color: var(--color-accent); }
+
+
+/* The arrow (ArrowMark.tsx), the same on every link and button: on hover the arrow flies off the way it
+   points and a new one draws itself in; in a round button an orange fill grows from the centre. */
+.am { position: relative; display: inline-grid; place-items: center; flex: none; overflow: hidden; vertical-align: middle; }
+.am svg { grid-area: 1 / 1; position: relative; z-index: 1; }
+.am-out { --ax: 120%; --ay: -120%; } .am-right { --ax: 130%; --ay: 0%; } .am-down { --ax: 0%; --ay: 130%; }
+.am-a { transition: transform 450ms cubic-bezier(.76,0,.24,1), opacity 300ms; }
+.am-b path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.am-c { width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--color-rule); transition: border-color 300ms, color 300ms; }
+.am-c::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; background: var(--color-pop); transform: scale(0); transition: transform 450ms cubic-bezier(.76,0,.24,1); }
+:is(a, button, .am-host):is(:hover, :focus-visible) .am-a { transform: translate(var(--ax), var(--ay)); opacity: 0; }
+:is(a, button, .am-host):is(:hover, :focus-visible) .am-b path { stroke-dashoffset: 0; transition: stroke-dashoffset 650ms cubic-bezier(.3,.7,.3,1) 200ms; }
+:is(a, button, .am-host):is(:hover, :focus-visible) .am-c { border-color: var(--color-pop); color: var(--color-on-pop); }
+:is(a, button, .am-host):is(:hover, :focus-visible) .am-c::before { transform: scale(1); }
+@media (prefers-reduced-motion: reduce) {
+  .am-a, .am-c::before { transition: none; }
+  :is(a, button, .am-host):is(:hover, :focus-visible) .am-a { transform: none; opacity: 1; }
+  .am-b { display: none; }
+}
+
+/* Card pictures (site tiles, note cards): a slow, gentle zoom on hover, nothing else. */
+.zoom-pic .zp-img { transition: transform 900ms cubic-bezier(.22,1,.36,1); }
+.group:is(:hover, :focus-visible) .zoom-pic .zp-img { transform: scale(1.04); }
+@media (prefers-reduced-motion: reduce) { .zoom-pic .zp-img { transition: none; } }
