@@ -61,7 +61,7 @@ Places in the code worth a look:
 | Loading screen | [`src/components/Intro.tsx`](src/components/Intro.tsx) | An atom of particles that becomes the atom.ark mark. Plain WebGL in an inline script, with no library and no React hydration, so it runs before the app's JavaScript arrives. Skipped for reduced motion. |
 | Analytics only with consent | [`src/components/Consent.tsx`](src/components/Consent.tsx) | With no analytics ID set there is no tracking code, cookie or banner. With one, visitors are asked first and Google's script loads only after a yes. |
 | The page checks itself | [`src/components/LiveChecks.tsx`](src/components/LiveChecks.tsx) | Reads LCP and CLS from the visitor's own page load, works out text contrast from the active theme's colours ([`src/lib/contrast.ts`](src/lib/contrast.ts)), and checks heading order. A Blueprint switch outlines the page structure. |
-| Contact form | [`src/app/actions.ts`](src/app/actions.ts), [`src/lib/enquiry-schema.ts`](src/lib/enquiry-schema.ts) | A Server Action: honeypot field, 3-second minimum fill time, Zod validation, rate limit, then Resend or a webhook. If neither is set up it says so; it never claims to have sent. |
+| Contact form | [`src/app/actions.ts`](src/app/actions.ts), [`src/lib/enquiry-schema.ts`](src/lib/enquiry-schema.ts) | A Server Action: honeypot field, 3-second minimum fill time, Zod validation, rate limit, then email (Resend), Discord and/or a webhook. If none is set up it says so; it never claims to have sent. |
 | GitHub repos | [`src/lib/github.ts`](src/lib/github.ts) | The Own projects section lists public repos from the GitHub API, cached for an hour. |
 | Search and link previews | [`src/lib/jsonld.tsx`](src/lib/jsonld.tsx), [`src/app/sitemap.ts`](src/app/sitemap.ts), [`src/app/robots.ts`](src/app/robots.ts), [`src/app/llms.txt/route.ts`](src/app/llms.txt/route.ts) | Every page has its own title, description, canonical URL and share image. Structured data: Person, WebSite, ProfilePage and FAQPage on the home page, Article on notes, CreativeWork on case studies, with breadcrumbs. Plus a sitemap, robots and a plain-text `llms.txt`. |
 | Security headers | [`next.config.ts`](next.config.ts) | HSTS, `nosniff`, frame denial, a referrer policy and a permissions policy on every response. No Content-Security-Policy yet, because the intro and theme scripts are inline. |
@@ -140,7 +140,8 @@ All are listed with comments in [`.env.example`](.env.example).
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | Site address for canonical URLs, the sitemap and link previews. Defaults to `https://www.dhanamoorthi.com`. |
 | `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | Contact form delivery through Resend. |
-| `CONTACT_WEBHOOK_URL` | Or: send the form as JSON to any webhook. |
+| `DISCORD_WEBHOOK_URL` | Also post each enquiry to a Discord channel. |
+| `CONTACT_WEBHOOK_URL` | Also send each enquiry as JSON to any other webhook. |
 | `GITHUB_TOKEN` | Optional. Raises the GitHub API limit; 60 calls an hour without it is enough. |
 | `NEXT_PUBLIC_GTM_ID` or `NEXT_PUBLIC_GA_ID` | Optional. Google Tag Manager or GA4. Set one to turn on analytics and the cookie question. |
 
@@ -149,13 +150,10 @@ All are listed with comments in [`.env.example`](.env.example).
 The live site runs on **AWS Amplify Hosting**, which rebuilds on every push to `main`. The domain's DNS
 is in Route 53, and `dhanamoorthi.com` redirects to `www.dhanamoorthi.com`.
 
-One Amplify detail worth knowing: variables set in the console reach the build, but not the running
-server. The contact form reads its keys at run time, so the build copies them into `.env.production`
-(never committed) with this line before `npm run build`:
-
-```bash
-env | grep -e '^RESEND_API_KEY=' -e '^CONTACT_TO_EMAIL=' -e '^CONTACT_FROM_EMAIL=' >> .env.production || true
-```
+Build settings live in [`amplify.yml`](amplify.yml), so they are versioned with the code (Amplify
+ignores the console's build settings while this file exists). One detail worth knowing: variables set
+in the Amplify console reach the build, but not the running server. The contact form reads its keys at
+run time, so the build copies them into `.env.production` (never committed) before `npm run build`.
 
 Vercel, or any host that runs `next start`, works too, with the same variables and no extra step.
 
