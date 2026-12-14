@@ -20,7 +20,6 @@ import sharp from "sharp";
 export const sites = [
   ["fields-data-recovery", "https://www.fields-data-recovery.co.uk/"],
   ["fields-data-recovery-us", "https://www.fields-data-recovery.com/"],
-  ["fields-partner", "https://partner.fields-data-recovery.co.uk/"],
   ["quickie-divorce", "https://www.quickie-divorce.com/"],
   ["prenup-online", "https://www.prenup-online.com/"],
   ["endeavour-law", "https://www.endeavour-law.co.uk/"],
@@ -36,7 +35,6 @@ export const sites = [
   // Sites that are offline or block headless browsers: captured from their Wayback Machine copy
   // ("if_" hides the archive's toolbar).
   ["tiles-universe", "https://web.archive.org/web/20260607124746if_/https://tilesuniverse.co.uk/"],
-  ["butlon", "https://web.archive.org/web/20260731090254if_/https://butlon.com/"],
 ];
 const SHOPS = ["time4diamonds", "cakeco", "supply-life", "repair-parts-usa"];
 

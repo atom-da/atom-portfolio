@@ -87,11 +87,18 @@ export type Project = {
 };
 
 export type Company = "mobo" | "bugtreat" | "own";
-export const companies: Record<Company, { name: string; when: string }> = {
-  mobo: { name: "MOBO Media", when: "2021–2026" },
-  bugtreat: { name: "Bugtreat", when: "2018–2021" },
+export const companies: Record<Company, { name: string; when: string; for?: string }> = {
+  mobo: { name: "MOBO Media", when: "2021–2026", for: "for the Fields Group and its brands, and for Shopify retail clients" },
+  bugtreat: { name: "Bugtreat", when: "2018–2021", for: "for its direct and agency clients" },
   own: { name: "My own", when: "Live" },
 };
+
+/**
+ * Whose work the client projects are. Shown under the work section and on every case-study page.
+ * I built these as an employee; the sites and brands belong to their owners.
+ */
+export const clientNote =
+  "The client work shown here was built while I was employed at MOBO Media and Bugtreat Technologies, for those companies’ clients. The sites, names and logos belong to their owners. Screenshots show public pages only and illustrate my part in the work. I’m not affiliated with or endorsed by these brands. If you own one and would like it removed, email me and I’ll take it down.";
 /** The phone-shaped twin of a poster. */
 export const tall = (art: string) => art.replace(/\.webp$/, "-tall.webp");
 
@@ -174,22 +181,6 @@ export const projects: Project[] = [
     hue: ["accent", "stone"],
   },
   {
-    slug: "partner-portal",
-    company: "mobo",
-    art: "/work/art/partner-portal.webp",
-    shot: "/work/fields-partner.webp",
-    mobile: "/work/fields-partner-m.webp",
-    url: "https://partner.fields-data-recovery.co.uk/",
-    field: "stone",
-    name: "Fields Partner Portal",
-    where: "MOBO Media · Built from scratch",
-    line: "A partner programme site and portal where engineers and partners track their cases and commissions.",
-    role: "Senior Frontend Engineer",
-    stack: ["Next.js", "React", "Salesforce data", "REST APIs"],
-    scope: ["Partner programme sign-up", "Cases and commissions for partners", "Salesforce data for owners (backend team owned the integration)"],
-    hue: ["sun", "sage"],
-  },
-  {
     slug: "storefronts",
     company: "bugtreat",
     art: "/work/art/storefronts.webp",
@@ -251,7 +242,6 @@ export const moreWork: MoreSite[] = [
   { name: "CakeCo", kind: "Shopify · cake delivery", company: "mobo", url: "https://cakeco.co.uk/", shot: "/work/cakeco.webp", art: "/work/art/cakeco.webp" },
   { name: "Supply Life", kind: "Shopify · food intolerance tests", company: "mobo", url: "https://supplylife.com/", shot: "/work/supply-life.webp", art: "/work/art/supply-life.webp" },
   { name: "Tiles Universe", kind: "Shopify · tiles · site offline", company: "mobo", shot: "/work/tiles-universe.webp", art: "/work/art/tiles-universe.webp" },
-  { name: "Butlon", kind: "Next.js · online groceries (NL)", company: "bugtreat", url: "https://butlon.com/", shot: "/work/butlon.webp", art: "/work/art/butlon.webp" },
   { name: "1BoxOffice", kind: "Football ticket shop · site offline", company: "bugtreat", art: "/work/art/one-box-office.webp" },
 ];
 
@@ -397,7 +387,6 @@ export const employers = [
     brands: [
       { name: "Time 4 Diamonds", kind: "Shopify" },
       { name: "Repair Parts USA", kind: "Shopify" },
-      { name: "Butlon", kind: "Online groceries" },
       { name: "1BoxOffice", kind: "Football tickets" },
       { name: "Shopify", kind: "" },
       { name: "Magento", kind: "" },
@@ -441,7 +430,7 @@ export const capabilities = [
 
 /**
  * The skills atom. Each orbit is a group from the résumé's core skills; each electron is one skill.
- * "used" names the projects (ids from `projects`, plus "portal") the lines connect to. Résumé facts only.
+ * "used" names the projects (ids from `projects`) the lines connect to. Résumé facts only.
  */
 export const skillGroups = [
   { id: "build", name: "Frontend", tone: "pop" },
@@ -451,28 +440,28 @@ export const skillGroups = [
 ] as const;
 
 export const skillNodes = [
-  { id: "react", group: "build", name: "React.js", at: "MOBO Media, 2021–2026", note: "The base of every site and portal I've built in the last 4.5 years.", used: ["fields-data-recovery", "quickie-divorce", "prenup-online", "portal"] },
-  { id: "next", group: "build", name: "Next.js", at: "MOBO Media, 2021–2026", note: "SSG, ISR and SSR: one codebase serving 23 regions, plus 15 other law-firm and service sites.", used: ["fields-data-recovery", "quickie-divorce", "prenup-online"] },
-  { id: "ts", group: "build", name: "JavaScript & TypeScript", at: "MOBO Media", note: "JavaScript every day; TypeScript at a working level.", used: ["fields-data-recovery", "portal"] },
+  { id: "react", group: "build", name: "React.js", at: "MOBO Media, 2021–2026", note: "The base of every site and portal I've built in the last 4.5 years.", used: ["fields-data-recovery", "quickie-divorce", "prenup-online", "endeavour-law"] },
+  { id: "next", group: "build", name: "Next.js", at: "MOBO Media, 2021–2026", note: "SSG, ISR and SSR: one codebase serving 23 regions, plus 15 other law-firm and service sites.", used: ["fields-data-recovery", "quickie-divorce", "prenup-online", "endeavour-law"] },
+  { id: "ts", group: "build", name: "JavaScript & TypeScript", at: "MOBO Media", note: "JavaScript every day; TypeScript at a working level.", used: ["fields-data-recovery", "quickie-divorce"] },
   { id: "css", group: "build", name: "HTML, CSS & SCSS", at: "Since 2018", note: "Semantic HTML5 and SCSS, from 20+ storefront themes to design-system components.", used: ["storefronts", "prenup-online"] },
   { id: "cwv", group: "quality", name: "Core Web Vitals", at: "MOBO Media", note: "Mobile Lighthouse from about 50 to 80–90, with code splitting, image optimisation and lazy loading.", used: ["fields-data-recovery", "prenup-online"] },
-  { id: "seo", group: "quality", name: "SEO & structured data", at: "MOBO Media", note: "Semantic markup, structured data and Search Console: client traffic up about 26–30%.", used: ["fields-data-recovery", "quickie-divorce", "prenup-online"] },
+  { id: "seo", group: "quality", name: "SEO & structured data", at: "MOBO Media", note: "Semantic markup, structured data and Search Console: client traffic up about 26–30%.", used: ["fields-data-recovery", "quickie-divorce", "prenup-online", "endeavour-law"] },
   { id: "a11y", group: "quality", name: "Accessibility", at: "MOBO Media", note: "Heading hierarchy, alt text and ARIA as part of done, not an afterthought.", used: ["quickie-divorce", "prenup-online"] },
   { id: "ga", group: "quality", name: "GTM & GA4", at: "MOBO Media", note: "Tag Manager, GA4, Microsoft UET and cookie consent, set up and checked after launch.", used: ["fields-data-recovery", "quickie-divorce"] },
   { id: "shopify", group: "commerce", name: "Shopify (Liquid)", at: "MOBO Media · Bugtreat", note: "4+ Shopify stores with custom themes, sections and metafields: CakeCo, Time4Diamonds, TilesUniverse.", used: ["storefronts"] },
   { id: "magento", group: "commerce", name: "Magento, CS-Cart & OpenCart", at: "Bugtreat, 2018–2021", note: "Custom themes for 20+ storefronts across four platforms.", used: ["storefronts"] },
-  { id: "data", group: "commerce", name: "Salesforce data & REST APIs", at: "MOBO Media", note: "A partner portal where engineers and partners track cases and commissions.", used: ["portal", "fields-data-recovery"] },
+  { id: "data", group: "commerce", name: "Salesforce data & REST APIs", at: "MOBO Media", note: "A partner portal where engineers and partners track cases and commissions.", used: ["fields-data-recovery"] },
   { id: "team", group: "lead", name: "Teamwork & code review", at: "Teams of 6–10", note: "Design, frontend, backend and QA in one team, with shared code review rules and a component set.", used: ["fields-data-recovery", "quickie-divorce", "storefronts"] },
-  { id: "clients", group: "lead", name: "Clients & vendors", at: "EU & US", note: "Agreeing scope with clients, vendors and stakeholders across time zones, and delivering on time.", used: ["fields-data-recovery", "quickie-divorce", "portal"] },
+  { id: "clients", group: "lead", name: "Clients & vendors", at: "EU & US", note: "Agreeing scope with clients, vendors and stakeholders across time zones, and delivering on time.", used: ["fields-data-recovery", "quickie-divorce", "storefronts"] },
   { id: "agile", group: "lead", name: "Agile, Git & Figma", at: "MOBO Media · Bugtreat", note: "Scrum, code review, Git, Figma and Vercel: the daily tools of a team that ships.", used: ["prenup-online", "storefronts"] },
 ] as const;
 
 /** The outer ring of the atom: where the skills were used. */
 export const skillTargets = [
   { id: "fields-data-recovery", name: "Fields Data Recovery" },
-  { id: "portal", name: "Partner portal" },
   { id: "quickie-divorce", name: "Quickie Divorce" },
   { id: "prenup-online", name: "Prenup Online" },
+  { id: "endeavour-law", name: "Endeavour Law" },
   { id: "storefronts", name: "Storefronts" },
 ] as const;
 
