@@ -3,7 +3,8 @@ import { headers } from "next/headers";
 import { enquirySchema, INTENTS, type EnquiryState, type FieldErrors } from "@/lib/enquiry-schema";
 
 /**
- * The contact form: honeypot → minimum fill time → validation → rate limit → delivery.
+ * The contact form: honeypot → minimum fill time → validation → rate limit → delivery (email,
+ * Discord and/or a webhook, whichever are set up).
  * Secrets are read from the server environment only. "Sent" is only ever shown when the
  * delivery service confirms it.
  */
@@ -22,30 +23,56 @@ function rateLimited(ip: string) {
   return hits.length > 5;
 }
 
+/** POSTs JSON and says whether the service accepted it. Gives up after 8 seconds. */
+async function post(url: string, body: unknown, headers: Record<string, string> = {}) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(8000),
+  });
+  return res.ok;
+}
+
+const cut = (v: string, n: number) => (v.length > n ? `${v.slice(0, n - 1)}…` : v);
+
+/**
+ * Sends the enquiry to every channel that is set up: email (Resend), a Discord channel, and/or a
+ * generic webhook. "Sent" means at least one of them confirmed it, so the message reached me.
+ */
 async function deliver(subject: string, replyTo: string, fields: [string, string][]): Promise<"sent" | "not-configured" | "failed"> {
-  const text = fields.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
-  const { RESEND_API_KEY, CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL, CONTACT_WEBHOOK_URL } = process.env;
-  try {
-    if (RESEND_API_KEY && CONTACT_TO_EMAIL && CONTACT_FROM_EMAIL) {
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: CONTACT_FROM_EMAIL, to: CONTACT_TO_EMAIL, reply_to: replyTo, subject, text }),
-      });
-      return res.ok ? "sent" : "failed";
-    }
-    if (CONTACT_WEBHOOK_URL) {
-      const res = await fetch(CONTACT_WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subject, replyTo, fields: Object.fromEntries(fields), text, receivedAt: new Date().toISOString() }),
-      });
-      return res.ok ? "sent" : "failed";
-    }
-    return "not-configured";
-  } catch {
-    return "failed";
+  const filled = fields.filter(([, v]) => v);
+  const text = filled.map(([k, v]) => `${k}: ${v}`).join("\n");
+  const { RESEND_API_KEY, CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL, CONTACT_WEBHOOK_URL, DISCORD_WEBHOOK_URL } = process.env;
+  const jobs: Promise<boolean>[] = [];
+
+  if (RESEND_API_KEY && CONTACT_TO_EMAIL && CONTACT_FROM_EMAIL) {
+    jobs.push(post("https://api.resend.com/emails",
+      { from: CONTACT_FROM_EMAIL, to: CONTACT_TO_EMAIL, reply_to: replyTo, subject, text },
+      { Authorization: `Bearer ${RESEND_API_KEY}` }));
   }
+  if (DISCORD_WEBHOOK_URL) {
+    const message = filled.find(([k]) => k === "Message")?.[1] ?? "";
+    jobs.push(post(DISCORD_WEBHOOK_URL, {
+      username: "atom.ark contact form",
+      // Visitors write this text: never let it ping @everyone, a role or a person.
+      allowed_mentions: { parse: [] },
+      embeds: [{
+        title: cut(subject, 256),
+        description: cut(message, 4000),
+        color: 0xff5a1f,
+        fields: filled.filter(([k]) => k !== "Message").map(([name, value]) => ({ name, value: cut(value, 1024), inline: true })),
+        timestamp: new Date().toISOString(),
+      }],
+    }));
+  }
+  if (CONTACT_WEBHOOK_URL) {
+    jobs.push(post(CONTACT_WEBHOOK_URL, { subject, replyTo, fields: Object.fromEntries(fields), text, receivedAt: new Date().toISOString() }));
+  }
+
+  if (!jobs.length) return "not-configured";
+  const results = await Promise.allSettled(jobs);
+  return results.some((r) => r.status === "fulfilled" && r.value) ? "sent" : "failed";
 }
 
 export async function sendEnquiry(_prev: EnquiryState, form: FormData): Promise<EnquiryState> {

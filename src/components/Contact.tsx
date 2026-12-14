@@ -94,13 +94,18 @@ function ContactForm() {
 
   // Read the result out and move focus to it, so keyboard and screen reader users hear what happened.
   useEffect(() => {
-    if (state.status === "sent") { try { localStorage.removeItem(DRAFT); } catch {} }
+    if (state.status === "sent") {
+      try { localStorage.removeItem(DRAFT); } catch {}
+      // Counted in Analytics as a lead, only for visitors who said yes to it: the dataLayer exists
+      // only once Tag Manager has loaded (Consent.tsx). No names, emails or message text are sent.
+      (window as unknown as { dataLayer?: unknown[] }).dataLayer?.push({ event: "generate_lead", form_type: intent });
+    }
     if (state.status === "invalid") {
       const k = FIELDS.find((f) => state.errors[f]);
       if (k) (formRef.current?.elements.namedItem(k) as HTMLElement | null)?.focus();
     }
     else if (state.status !== "idle") statusRef.current?.focus();
-  }, [state]);
+  }, [state, intent]);
 
   if (state.status === "sent") {
     return (
@@ -183,7 +188,7 @@ function ContactForm() {
       {notice && <div ref={statusRef} tabIndex={-1} role="alert" className="mt-6 rounded-md border border-accent/40 bg-accent/5 p-4 text-[15px] leading-relaxed">{notice}</div>}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-dim">I read every message myself.</p>
+        <p className="text-sm text-dim">I read every message myself, and use your details only to reply. <a href="/privacy" className="underline underline-offset-2 hover:text-ink">Privacy notice</a></p>
         <button type="submit" aria-disabled={pending || undefined} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-pop px-7 text-[15px] font-semibold text-on-pop transition-[background-color,transform] duration-100 ease-out hover:bg-pop-soft active:scale-[0.98] aria-disabled:opacity-70">
           {pending ? "Sending…" : "Send message"}
         </button>
@@ -211,6 +216,7 @@ export function Contact() {
             {[
               ["Email", person.email, `mailto:${person.email}`, "out"],
               ["LinkedIn", "linkedin.com/in/dhanamoorthi", person.linkedin, "out"],
+              ["Discord", "Message me on Discord", person.discord, "out"],
               ["Resume", "Download PDF", person.resume, "down"],
             ].map(([k, v, href, dir]) => (
               <li key={k}>
