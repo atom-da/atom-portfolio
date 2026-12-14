@@ -9,5 +9,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/notes`, changeFrequency: "monthly", priority: 0.8 },
     ...notes.map((n) => ({ url: `${base}/notes/${n.slug}`, lastModified: n.updated, changeFrequency: "yearly" as const, priority: 0.7 })),
     ...projects.filter(hasCaseStudy).map((p) => ({ url: `${base}/work/${p.slug}`, changeFrequency: "yearly" as const, priority: 0.7 })),
+    { url: `${base}/privacy`, changeFrequency: "yearly", priority: 0.3 },
   ];
 }

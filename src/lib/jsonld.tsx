@@ -26,7 +26,7 @@ export const personLd = {
   address: { "@type": "PostalAddress", addressLocality: "Chennai", addressRegion: "Tamil Nadu", addressCountry: "IN" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "NPR Arts and Science College, Madurai Kamaraj University" },
   knowsAbout: ["React", "Next.js", "JavaScript", "TypeScript", "HTML5", "CSS3", "SCSS", "Semantic HTML", "Accessibility", "Core Web Vitals", "Technical SEO", "Structured data", "Google Tag Manager", "GA4", "Shopify (Liquid)", "Magento"],
-  sameAs: [person.linkedin, person.github],
+  sameAs: [person.linkedin, person.github, person.discord],
 };
 
 export const websiteLd = {
