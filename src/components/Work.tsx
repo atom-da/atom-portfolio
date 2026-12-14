@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from "react";
-import { alsoBuilt, companies, hasCaseStudy, moreWork, projects, tall, type Company, type MoreSite, type Project } from "@/content";
+import { alsoBuilt, clientNote, companies, person, hasCaseStudy, moreWork, projects, tall, type Company, type MoreSite, type Project } from "@/content";
 import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 import { SplitText } from "./SplitText";
 import { Sticker } from "./Sticker";
@@ -204,7 +204,7 @@ function MoreWork() {
     <div className="mt-28 md:mt-40">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border-b border-rule pb-6">
         <SplitText as="h3" text="More sites I built" className="font-display text-[clamp(40px,6vw,84px)] font-semibold leading-[0.95] tracking-[-0.045em]" />
-        <p className="max-w-[36ch] text-[15px] leading-relaxed text-dim">For the Fields Group, its law firms and Shopify brands at MOBO Media, and for clients at Bugtreat.</p>
+        <p className="max-w-[36ch] text-[15px] leading-relaxed text-dim">Built as an employee: at MOBO Media for the Fields Group and its brands, and at Bugtreat for its clients.</p>
       </div>
       {groups.map(([c, list]) => (
         <section key={c} aria-labelledby={`more-${c}`} className="mt-12">
@@ -212,12 +212,17 @@ function MoreWork() {
             <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${dot[c]}`} />Built at {companies[c].name}
             <span className="font-normal text-dim">{companies[c].when} · {list.length} {list.length === 1 ? "site" : "sites"}</span>
           </h4>
+          {companies[c].for && <p className="mt-2 text-[14px] text-dim">Built {companies[c].for}.</p>}
           <ul className="mt-6 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((s) => <Tile key={s.name} s={s} n={++n} />)}
           </ul>
         </section>
       ))}
       <p className="mt-12 max-w-[70ch] text-[15px] leading-relaxed text-dim"><span className="font-semibold text-ink">Also built: </span>{alsoBuilt.join(", ")}.</p>
+      <p className="mt-8 max-w-[80ch] border-t border-rule pt-6 text-[13.5px] leading-relaxed text-dim">
+        <span className="font-semibold text-ink">About the client work. </span>{clientNote}{" "}
+        <a href={`mailto:${person.email}`} className="underline underline-offset-2 hover:text-ink">{person.email}</a>
+      </p>
     </div>
   );
 }
@@ -245,7 +250,7 @@ export function Work() {
             <SplitText id="work-h" text="Selected work" className="mt-3 font-display text-[clamp(60px,11vw,168px)] font-semibold leading-[0.86] tracking-[-0.055em]" />
           </div>
           <div className="md:justify-self-end">
-            <p className="lede">Sites for 23 regions, law firms and legal services, a partner portal, a run of storefronts, and my own studio.</p>
+            <p className="lede">Sites for 23 regions, law firms and legal services, a run of storefronts, and my own studio.</p>
             <ul aria-label="Where the work was built" className="mt-6 flex flex-wrap gap-2">
               {(Object.keys(companies) as Company[]).map((c) => (
                 <li key={c} className="inline-flex items-center gap-2 rounded-full border border-rule bg-night px-3.5 py-2 text-[13px] font-semibold">

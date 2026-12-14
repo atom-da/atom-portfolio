@@ -1,24 +1,48 @@
+<div align="center">
+
 # atom.ark
 
-The portfolio site of **Dhanamoorthi T**, Senior Frontend Engineer.
-A Next.js 16 site: one long home page, case-study pages, short articles, a contact form, and a few small
-3D scenes that load only when a visitor reaches them.
+**The portfolio of Dhanamoorthi T, Senior Frontend Engineer.**
 
-**Site:** [www.dhanamoorthi.com](https://www.dhanamoorthi.com) · **Résumé:** [PDF](public/resume/Dhanamoorthi_T_Resume.pdf)
+One long home page, case studies, short articles and a contact form,<br>
+with a few small 3D scenes that load only when a visitor reaches them.
+
+[**Live site**](https://www.dhanamoorthi.com) · [**Résumé (PDF)**](public/resume/Dhanamoorthi_T_Resume.pdf) · [**LinkedIn**](https://www.linkedin.com/in/dhanamoorthi)
+
+[![CI](https://github.com/atom-da/atom-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/atom-da/atom-portfolio/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
+![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?logo=tailwindcss&logoColor=white)
+
+</div>
 
 ![The home page in the dark theme: the greeting "Hi, I'm Dhanamoorthi, senior frontend engineer.", the headline "It's where your story begins." and a 3D desk with a monitor](docs/screenshot.png)
+
+| | Performance | Accessibility | Best Practices | SEO |
+|---|:---:|:---:|:---:|:---:|
+| **Phone** | 96 | 100 | 100 | 100 |
+| **Desktop** | 98 | 100 | 100 | 100 |
+
+<sub>Lighthouse on the live site, 14 December 2026. Details under [Measured](#measured).</sub>
+
+**Contents:** [For hiring teams](#for-hiring-teams) · [For engineers](#for-engineers) · [Measured](#measured) · [Run it](#run-it) · [Project structure](#project-structure) · [Editing content](#editing-content) · [Environment variables](#environment-variables) · [Deploy](#deploy) · [Client work](#about-the-client-work) · [License](#license)
 
 ## For hiring teams
 
 - **Role:** Senior Frontend Engineer, 7+ years of frontend work, mostly React and Next.js.
-- **Experience:** websites and web apps for businesses in the EU and US, built at MOBO Media
-  (Fields Data Recovery, Quickie Divorce, Prenup Online, Shopify stores) and Bugtreat Technologies
-  (20+ storefront themes on Shopify, Magento, CS-Cart and OpenCart).
+- **Experience:** websites and web apps for businesses in the EU and US, built as an employee of
+  MOBO Media for the Fields Group and its brands (Fields Data Recovery, Quickie Divorce, Prenup Online)
+  and for Shopify retail clients, and of Bugtreat Technologies for its clients (20+ storefront themes
+  on Shopify, Magento, CS-Cart and OpenCart).
 - **Results:** mobile Lighthouse scores of about 80–90, up from about 50, after moving legacy React apps
   to Next.js; one Next.js codebase serving 23 regions; 26–30% more client traffic after SEO and
   performance work.
 - **Looking for:** a frontend role at a growing product or service company. Freelance projects are
   welcome too.
+- **Leadership:** led teams of 6 to 10 across design, frontend, backend and QA, working directly with
+  clients and vendors.
 - **Works:** from brief to launch alone, or as one part of a larger team.
 
 The full story is on the site; the facts match the résumé.
@@ -40,6 +64,7 @@ Places in the code worth a look:
 | Contact form | [`src/app/actions.ts`](src/app/actions.ts), [`src/lib/enquiry-schema.ts`](src/lib/enquiry-schema.ts) | A Server Action: honeypot field, 3-second minimum fill time, Zod validation, rate limit, then Resend or a webhook. If neither is set up it says so; it never claims to have sent. |
 | GitHub repos | [`src/lib/github.ts`](src/lib/github.ts) | The Own projects section lists public repos from the GitHub API, cached for an hour. |
 | Search and link previews | [`src/lib/jsonld.tsx`](src/lib/jsonld.tsx), [`src/app/sitemap.ts`](src/app/sitemap.ts), [`src/app/robots.ts`](src/app/robots.ts), [`src/app/llms.txt/route.ts`](src/app/llms.txt/route.ts) | Every page has its own title, description, canonical URL and share image. Structured data: Person, WebSite, ProfilePage and FAQPage on the home page, Article on notes, CreativeWork on case studies, with breadcrumbs. Plus a sitemap, robots and a plain-text `llms.txt`. |
+| Security headers | [`next.config.ts`](next.config.ts) | HSTS, `nosniff`, frame denial, a referrer policy and a permissions policy on every response. No Content-Security-Policy yet, because the intro and theme scripts are inline. |
 | Themes | [`src/lib/theme.ts`](src/lib/theme.ts), [`src/app/globals.css`](src/app/globals.css) | A light and a dark theme from CSS variables, chosen by the device's colour-scheme setting. |
 | Icons and link previews | [`scripts/make-icons.mjs`](scripts/make-icons.mjs), [`scripts/make-share-images.mjs`](scripts/make-share-images.mjs) | Every favicon and app icon is drawn from one definition. The light and dark link-preview images share one template and the site's theme colours. All images live in `public/`. |
 
@@ -47,16 +72,15 @@ Fonts are self-hosted from `src/app/fonts`.
 
 ### Measured
 
-Lighthouse on a local production build, 13 December 2026:
+Lighthouse against the live site (`https://www.dhanamoorthi.com`), 14 December 2026:
 
 | | Performance | Accessibility | Best Practices | SEO |
-|---|---|---|---|---|
-| Mobile | 97 | 97 | 100 | 100 |
-| Desktop | 100 | 97 | 100 | 100 |
+|---|:---:|:---:|:---:|:---:|
+| Phone | 96 | 100 | 100 | 100 |
+| Desktop | 98 | 100 | 100 | 100 |
 
-Accessibility is 97 because Lighthouse flags one colour-contrast item. Scores from a local machine vary
-with its load and don't stand in for real visitors, so the live checks on the site measure speed for
-each visit as well.
+Layout shift is 0 on both. Performance moves a few points between runs, so treat it as a range, not a
+fixed number; the live checks on the site measure speed for each real visit as well.
 
 There are no automated tests yet. The checks are `npm run typecheck`, `npm run lint` and
 `npm run build`; [CI](.github/workflows/ci.yml) runs all three on every push and pull request.
@@ -122,8 +146,26 @@ All are listed with comments in [`.env.example`](.env.example).
 
 ## Deploy
 
-Built for Vercel: import the repo, add the variables above, and deploy. Any host that runs
-`next start` works too.
+The live site runs on **AWS Amplify Hosting**, which rebuilds on every push to `main`. The domain's DNS
+is in Route 53, and `dhanamoorthi.com` redirects to `www.dhanamoorthi.com`.
+
+One Amplify detail worth knowing: variables set in the console reach the build, but not the running
+server. The contact form reads its keys at run time, so the build copies them into `.env.production`
+(never committed) with this line before `npm run build`:
+
+```bash
+env | grep -e '^RESEND_API_KEY=' -e '^CONTACT_TO_EMAIL=' -e '^CONTACT_FROM_EMAIL=' >> .env.production || true
+```
+
+Vercel, or any host that runs `next start`, works too, with the same variables and no extra step.
+
+## About the client work
+
+The client work shown on the site was built while I was employed at MOBO Media and Bugtreat
+Technologies, for those companies' clients. The sites, names and logos belong to their owners.
+Screenshots show public pages only and illustrate my part in the work. I'm not affiliated with or
+endorsed by these brands. If you own one and would like it removed, email
+[dhanamoorthida@gmail.com](mailto:dhanamoorthida@gmail.com) and I'll take it down.
 
 ## License
 

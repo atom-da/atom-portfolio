@@ -6,7 +6,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { Magnetic } from "@/components/Magnetic";
 import Image from "next/image";
-import { getProject, hasCaseStudy, projects } from "@/content";
+import { clientNote, companies, getProject, hasCaseStudy, person, projects } from "@/content";
 import { JsonLd, ids, shareImage } from "@/lib/jsonld";
 import { siteUrl } from "@/lib/site";
 
@@ -79,6 +79,12 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
               <h2 id="s-scope" className="text-[40px] leading-tight md:text-[48px]">In short</h2>
               <ul className="space-y-3">{p.scope.map((s) => <li key={s} className="flex gap-3 text-lg leading-relaxed"><span aria-hidden="true" className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-mark" />{s}</li>)}</ul>
             </section>
+            {p.company !== "own" && (
+              <p className="max-w-[80ch] border-t border-rule pt-6 text-[14px] leading-relaxed text-dim">
+                <span className="font-semibold text-ink">Built at {companies[p.company].name}, {companies[p.company].for}. </span>{clientNote}{" "}
+                <a href={`mailto:${person.email}`} className="underline underline-offset-2 hover:text-ink">{person.email}</a>
+              </p>
+            )}
           </div>
         </article>
 
