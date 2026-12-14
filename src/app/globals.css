@@ -251,8 +251,14 @@ html { transition: background-color 150ms ease; scroll-behavior: smooth; }
 @keyframes intro-in { from { opacity: 0; transform: translateY(14px); } }
 @keyframes intro-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes intro-lift { to { transform: translateY(-100%); visibility: hidden; } }
-:root[data-intro="wait"] #top > .wrap { opacity: .01; }
-:root[data-intro="play"] #top > .wrap { animation: intro-hero 800ms var(--ease-out) 5050ms both; }
+/* Under the curtain the hello stays fully drawn (the curtain is opaque), so tools that read the page
+   during the intro see its real colours. Just before the lift it drops out, then rises in from 5.05 s. */
+:root[data-intro="play"] #top > .wrap { animation: intro-hero-play 5850ms var(--ease-out) both; }
+@keyframes intro-hero-play {
+  0%, 83% { opacity: 1; transform: none; }
+  83.01%, 86.3% { opacity: .01; transform: translateY(48px); }
+  100% { opacity: 1; transform: none; }
+}
 :root[data-intro="skip"] #top > .wrap { animation: intro-hero 700ms var(--ease-out) 200ms both; }
 @keyframes intro-hero { from { opacity: .01; transform: translateY(48px); } }
 
