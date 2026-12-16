@@ -13,9 +13,8 @@ export const person = {
   resume: "/resume/Dhanamoorthi_T_Resume.pdf",
   linkedin: "https://www.linkedin.com/in/dhanamoorthi",
   github: "https://github.com/atom-da",
-  // My Discord profile for now. When the community server exists, put its invite link here instead
-  // (e.g. https://discord.gg/abc123) and take it out of `sameAs` in src/lib/jsonld.tsx.
-  discord: "https://discord.com/users/382149176307482624",
+  // The atom.ark Discord server: a permanent invite that lands in #welcome.
+  discord: "https://discord.gg/AbKb4r4Ayr",
   // The GitHub account the Own projects section reads public repos from.
   githubUser: "atom-da",
   // Change this one line when your availability changes. It shows in the hero and the contact section.

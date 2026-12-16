@@ -40,7 +40,7 @@ export function GET() {
     `- [Email](mailto:${person.email}): ${person.email}`,
     `- [LinkedIn](${person.linkedin})`,
     `- [GitHub](${person.github})`,
-    `- [Discord](${person.discord})`,
+    `- [Discord server](${person.discord})`,
     `- [Resume (PDF)](${siteUrl}${person.resume})`,
     `- [Website](${siteUrl}/)`,
   ];

@@ -216,7 +216,7 @@ export function Contact() {
             {[
               ["Email", person.email, `mailto:${person.email}`, "out"],
               ["LinkedIn", "linkedin.com/in/dhanamoorthi", person.linkedin, "out"],
-              ["Discord", "Message me on Discord", person.discord, "out"],
+              ["Discord", "Join the atom.ark server", person.discord, "out"],
               ["Resume", "Download PDF", person.resume, "down"],
             ].map(([k, v, href, dir]) => (
               <li key={k}>

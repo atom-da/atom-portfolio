@@ -90,6 +90,33 @@ const covers = [
         ${[["LCP", "under 2.5 s", 72], ["INP", "under 200 ms", 64], ["CLS", "under 0.1", 80]].map(([k, v, w]) => `<div class="v"><b>${k}</b><span class="bar"><span style="width:${w}%"></span></span><em>${v}</em></div>`).join("")}
       </div>`,
   },
+  {
+    slug: "analytics-with-consent",
+    bg: "#1D1A17", fg: "#F3ECE2", label: "Consent first",
+    art: `
+      <div class="check">
+        <p class="ck-h">Before any tracking</p>
+        ${["Nothing loads before Yes", "Consent Mode v2 sent", "Ad signals stay off", "Every tag needs consent", "Withdraw deletes cookies"].map((t) => `<div class="ck on"><span class="bx">${tick}</span>${t}</div>`).join("")}
+      </div>
+      <div class="chart">
+        <p class="ck-h">The order</p>
+        <svg viewBox="0 0 560 300" width="560" height="300" font-family="O" font-weight="600" font-size="26">
+          ${[["Yes", 0, "#FF5A1F", "#1A100B"], ["Consent Mode", 75, "#F3F7F1", "#0F2E24"], ["Tag Manager", 150, "#F3F7F1", "#0F2E24"], ["Analytics", 225, "#FFC83D", "#1A100B"]].map(([t, y, bg, c]) => `<rect x="60" y="${y}" width="440" height="56" rx="16" fill="${bg}"/><text x="280" y="${y + 37}" text-anchor="middle" fill="${c}">${t}</text>`).join("")}
+        </svg>
+      </div>`,
+  },
+  {
+    slug: "fast-3d-hero",
+    bg: "#F3ECE2", fg: "#1D1A17", label: "Fast 3D",
+    art: `
+      <div class="gauges two">
+        <div class="g"><div class="ring" style="--v:76;--c:#E8590C"><span style="color:#C2410C">76</span></div><p>Before</p></div>
+        <div class="g"><div class="ring" style="--v:100"><span>100</span></div><p>After</p></div>
+      </div>
+      <div class="vitals">
+        ${[["TBT", "605 \u2192 27 ms", 96], ["LCP", "0.33 s", 88], ["CLS", "0", 100]].map(([k, v, w]) => `<div class="v"><b>${k}</b><span class="bar"><span style="width:${w}%"></span></span><em>${v}</em></div>`).join("")}
+      </div>`,
+  },
 ];
 
 function page(c) {
@@ -154,6 +181,7 @@ body { background: ${c.bg}; color: ${c.fg}; font-family: O; position: relative; 
 
 /* Performance */
 .gauges { position: absolute; left: 90px; right: 90px; top: 210px; display: flex; justify-content: space-between; }
+.gauges.two { left: 360px; right: 360px; }
 .g { width: 320px; padding: 40px 0 34px; border-radius: 28px; background: #FFFDF9; text-align: center; box-shadow: 0 40px 80px -36px rgb(60 30 10 / .45); }
 .g:nth-child(odd) { transform: rotate(-2deg); } .g:nth-child(even) { transform: rotate(2deg) translateY(20px); }
 .ring { --c: #0C9D5B; width: 190px; height: 190px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--c) calc(var(--v) * 1%), #E3F4EA 0); }

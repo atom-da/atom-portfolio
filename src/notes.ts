@@ -25,6 +25,118 @@ export type Note = {
 
 export const notes: Note[] = [
   {
+    slug: "analytics-with-consent",
+    title: "Analytics with consent, without slowing your site",
+    description: "How I add Google Analytics through Tag Manager so nothing loads before a yes, ad signals stay off, and Lighthouse doesn't lose a point.",
+    published: "2026-12-16",
+    updated: "2026-12-16",
+    minutes: 6,
+    tags: ["Analytics", "Consent", "Performance"],
+    cover: "/notes/analytics-with-consent.webp",
+    coverAlt: "A ticked checklist (nothing loads before Yes, Consent Mode v2 sent, ad signals stay off, every tag needs consent, withdraw deletes cookies) beside the order: Yes, Consent Mode, Tag Manager, Analytics.",
+    intro: "Most sites add analytics by pasting one snippet, often because an AI tool or a template suggested it. That snippet loads hundreds of kilobytes of script for every visitor, sets cookies before anyone has agreed, and can collect more than you expect. Here is how I set it up on my own portfolio instead.",
+    blocks: [
+      {
+        h: "Load nothing until the visitor says yes",
+        p: [
+          "On this site, no Google script loads and no cookie is set until a visitor answers a short question with Yes. If they say No, or don't answer, Google is never contacted. The two buttons are the same size, because refusing should be as easy as accepting.",
+          "This also protects speed. I measured the scripts this site would load: about 188 KB for Tag Manager and about 186 KB for the Analytics library, compressed. First-time visitors, and Lighthouse itself, never download either.",
+        ],
+      },
+      {
+        h: "Tell Google the consent state, in the right order",
+        list: [
+          "Before Tag Manager starts, send a Consent Mode v2 default with everything denied.",
+          "Then send an update that grants only analytics_storage, because that's all the visitor agreed to.",
+          "Keep the advertising signals (ad_storage, ad_user_data, ad_personalization) denied, and turn off Google Signals.",
+          "In Tag Manager, set every tag to require analytics_storage. It's a second lock: even if the script ever loaded by mistake, no tag would fire without consent.",
+        ],
+      },
+      {
+        h: "Check what Tag Manager switches on for you",
+        p: [
+          "When I added the Google Analytics tag, Tag Manager quietly enabled a setting called user-provided data capabilities. It scans the page for email addresses, phone numbers and names, including what people type into a contact form, and sends them to Google in hashed form. That's not what a portfolio's cookie question promises, so I switched it off before publishing. Read every setting a tool adds, not just the ones you asked for.",
+        ],
+      },
+      {
+        h: "Measure actions, not just visits",
+        list: [
+          "Page views, scrolling and outbound clicks come from Google's built-in events.",
+          "A successful contact-form message sends one event, generate_lead, with only the type of enquiry. No name, email or message text ever reaches Analytics.",
+          "Clicks that matter for a portfolio get their own events: résumé download, email link, LinkedIn and GitHub.",
+          "Mark generate_lead as a key event in Analytics, so you can see which pages bring enquiries.",
+        ],
+      },
+      {
+        h: "Don't over-optimise the load",
+        p: [
+          "I also tried starting Tag Manager only when the browser was idle, a few seconds after the page loaded. It made the page feel lighter, but anything that happened in those first seconds was lost: a quick click, a short visit, even a sent message. I reverted it. Because nothing loads before consent anyway, first visits stay fast without delaying anything further.",
+        ],
+      },
+      {
+        h: "Make changing your mind just as easy",
+        list: [
+          "A Cookie settings link in the footer withdraws consent and deletes the Analytics cookies straight away.",
+          "The answer is stored with its date and the version of the notice it was given under, and the question comes back after 12 months.",
+          "A plain-language privacy notice says what is collected, why, where it goes and for how long. That covers the basics of India's DPDP Act, the EU and UK GDPR and the common US rules for a personal site. It's good practice, not legal advice.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "fast-3d-hero",
+    title: "A 3D hero that doesn't cost you speed",
+    description: "Still image first, WebGL on the first scroll: how I kept a 3D scene on my portfolio and took desktop performance from 76 to 100.",
+    published: "2026-12-16",
+    updated: "2026-12-16",
+    minutes: 6,
+    tags: ["Performance", "WebGL", "Next.js"],
+    cover: "/notes/fast-3d-hero.webp",
+    coverAlt: "Two Lighthouse performance rings, 76 before and 100 after, above a panel showing total blocking time 605 to 27 ms, LCP 0.33 s and CLS 0.",
+    intro: "A 3D scene makes a hero memorable. It's usually also the heaviest thing on the page. On my portfolio, the 3D desk in the hero was costing about 600 ms of blocked main thread on desktop. Here's how I kept the scene and got the score back.",
+    blocks: [
+      {
+        h: "Paint a still first",
+        p: [
+          "I rendered the 3D desk once, in the light and the dark theme, and saved each as a compressed AVIF image. That still image is what visitors see on first paint, so the largest content on the page never waits for WebGL to start. When the live scene draws its first frame, it cross-fades over the still, so there's never a blank moment.",
+        ],
+      },
+      {
+        h: "Load the 3D on intent, not on load",
+        p: [
+          "The 3D code starts on the visitor's first scroll, pointer move, touch or key press. Someone who only reads the top of the page never downloads it, and a speed test, which never touches the page, measures what visitors actually see first.",
+          "On a local production build, desktop Lighthouse performance went from 76 to 100, and total blocking time from 605 ms to 27 ms, over two runs. The scene itself didn't change.",
+        ],
+      },
+      {
+        h: "Respect the device",
+        list: [
+          "On low-power devices (data saver on, 4 GB of memory or less, or 4 CPU cores or fewer), the still image is all there is. No WebGL runs at all.",
+          "With reduced motion switched on, the scene doesn't run and the content shows as plain text.",
+          "Rendering pauses when the scene scrolls out of view or the browser tab is hidden.",
+          "The 3D library is a dynamic import, so the rest of the page's JavaScript doesn't carry it.",
+        ],
+      },
+      {
+        h: "Two traps I hit along the way",
+        p: [
+          "The loading screen faded the hero in from almost fully transparent. Lighthouse measures the page while the loading screen is still up, saw near-invisible text and failed colour contrast, so accessibility read 97. The colours were fine. I kept the hero fully drawn underneath the opaque loading screen and only faded it at the hand-over. Accessibility went to 100 without changing a single colour.",
+          "The other trap was the footer. Its huge sign-off text overflowed its own box upward and silently covered the Email and LinkedIn links, so clicks never reached them. Lifting the link row above it with a z-index fixed it. The lesson: test what actually receives a click (document.elementFromPoint in the console), not just what looks right.",
+        ],
+      },
+      {
+        h: "The checklist I use now",
+        list: [
+          "A pre-rendered still for first paint, in every theme.",
+          "Heavy scripts start on interaction or when near the viewport, never on load.",
+          "A lighter path for weak devices and for reduced motion.",
+          "Pause work that isn't visible.",
+          "Measure before and after, on a production build, more than once.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "three-eras-of-being-found",
     title: "From having a website to being found: three eras of the web",
     description: "Why a site that only exists stays silent, how search changed the game, and what AI answers change again.",
